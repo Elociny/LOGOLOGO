@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | LOGOLOGO</title>
+    
+    <style>
+        /* --- Variáveis de Cores --- */
+        :root {
+            --color-primary: #ff8c00; /* Laranja LOGOLOGO */
+            --color-dark: #1e1e1e; 
+            --color-card: #2c2c2c; 
+            --color-text-dark: #333;
+            --color-text-light: #ffffff;
+            --color-text-muted: #aaaaaa;
+            --color-success: #4CAF50; 
+            --color-error: #ff3333; 
+            --color-info: #00bfff; 
+        }
+
+        /* --- Estilos Gerais --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: var(--color-text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Cabeçalho (Header) e Rodapé (Footer) --- */
+        .header {
+            background-color: var(--color-dark);
+            color: var(--color-text-light);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header .logo a {
+            color: var(--color-primary);
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        .header .logo a::before { content: '🛒'; margin-right: 8px; font-size: 20px; }
+        .header .user-actions { display: flex; align-items: center; }
+        .header .user-actions .user-info { display: flex; align-items: center; margin-right: 20px; }
+        .header .user-actions .user-icon { font-size: 20px; margin-right: 10px; }
+        .header .user-actions .icon-set span { font-size: 20px; margin-left: 15px; cursor: pointer; }
+        .header .search-bar { flex-grow: 1; margin: 0 50px; max-width: 600px; position: relative; }
+        .header .search-bar input { width: 100%; padding: 10px 40px 10px 15px; border: none; border-radius: 5px; font-size: 16px; background-color: #333; color: var(--color-text-light); }
+        .footer {
+            background-color: var(--color-dark);
+            color: var(--color-text-light);
+            padding: 40px 20px 20px;
+            text-align: center;
+            margin-top: auto; 
+        }
+        .footer .logo-info { font-size: 24px; font-weight: bold; color: var(--color-primary); margin-bottom: 5px; display: flex; justify-content: center; align-items: center; }
+        .footer .logo-info::before { content: '🛒'; margin-right: 8px; font-size: 20px; }
+        .footer .tagline { color: var(--color-text-muted); font-size: 14px; margin-bottom: 20px; }
+        .footer .social-links a { color: var(--color-text-light); font-size: 24px; margin: 0 10px; text-decoration: none; }
+        .footer .copyright { margin-top: 20px; font-size: 12px; color: var(--color-text-muted); }
+
+        /* --- Layout de Checkout --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 50px 0;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+        }
+        h2 { font-size: 20px; margin-top: 0; margin-bottom: 20px; color: var(--color-text-dark); }
+        
+        /* --- Endereço de Entrega --- */
+        .endereco-entrega { background-color: white; padding: 30px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd; }
+        .endereco-entrega h2 { display: flex; align-items: center; border-bottom: 1px dashed #ccc; padding-bottom: 10px; margin-bottom: 15px; }
+        .endereco-entrega h2::before { content: '📍'; margin-right: 10px; font-size: 24px; }
+        .btn-editar { background: var(--color-text-light); color: var(--color-dark); border: 1px solid var(--color-dark); padding: 8px 15px; border-radius: 5px; cursor: pointer; float: right; font-size: 14px; }
+        
+        /* --- Lista de Produtos --- */
+        .product-header { display: grid; grid-template-columns: 3fr 1fr 1fr 1fr; background-color: var(--color-primary); color: var(--color-text-light); padding: 10px 15px; border-radius: 5px 5px 0 0; font-weight: bold; }
+        .product-item { display: grid; grid-template-columns: 3fr 1fr 1fr 1fr; background-color: white; padding: 15px; margin-top: 5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); align-items: center; }
+        .product-details { display: flex; align-items: center; }
+        .product-details img { width: 60px; height: 60px; object-fit: cover; margin-right: 15px; border-radius: 3px; border: 1px solid #eee; }
+        .product-quantity { display: flex; align-items: center; justify-content: center; }
+        .product-quantity button { background: #f4f4f4; border: 1px solid #ddd; padding: 5px 10px; cursor: pointer; }
+        .product-quantity input { width: 30px; text-align: center; border: 1px solid #ddd; border-left: none; border-right: none; }
+        .btn-remover-produto-carrinho { background:none; border:none; cursor: pointer; }
+
+        /* --- Método de Pagamento (Abas) --- */
+        .metodo-pagamento { background-color: white; padding: 30px; border-radius: 8px; border: 1px solid #ddd; }
+        .tabs { display: flex; margin-bottom: 20px; }
+        .tab-button { flex: 1; padding: 15px; cursor: pointer; font-size: 16px; border: 1px solid #ddd; background-color: #f8f8f8; color: var(--color-dark); font-weight: bold; transition: background-color 0.3s, color 0.3s; }
+        .tab-button:first-child { border-radius: 5px 0 0 5px; }
+        .tab-button:last-child { border-radius: 0 5px 5px 0; }
+        .tab-button.active { background-color: var(--color-primary); color: var(--color-text-light); border-color: var(--color-primary); }
+        .tab-content { display: none; padding-top: 15px; }
+        .tab-content.active { display: block; }
+        .tab-content input, .tab-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .tab-content .flex-row { display: flex; gap: 10px; }
+
+        /* PIX */
+        .pix-info { display: flex; align-items: flex-start; gap: 25px; }
+        .qr-code { width: 150px; height: 150px; border: 1px solid #eee; padding: 10px; border-radius: 5px; }
+        #pix-timer { font-weight: bold; color: var(--color-error); }
+
+        /* --- Resumo e Cupom --- */
+        .resumo-pedido { background-color: var(--color-card); color: var(--color-text-light); border-radius: 8px; padding: 30px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); margin-bottom: 30px; }
+        .resumo-pedido h2 { color: var(--color-text-light); }
+        .resumo-pedido .item { display: flex; justify-content: space-between; padding: 8px 0; font-size: 16px; }
+        .resumo-pedido .total-row { border-top: 2px solid #555; margin-top: 20px; padding-top: 20px; display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; color: var(--color-primary); }
+        .btn-comprar { display: block; width: 100%; margin-top: 20px; padding: 15px 20px; background-color: var(--color-text-light); color: var(--color-card); border: none; border-radius: 5px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .cupom-box { background-color: var(--color-primary); color: var(--color-text-light); border-radius: 8px; padding: 20px; }
+        .cupom-box h3 { margin-top: 0; margin-bottom: 15px; font-size: 18px; }
+        .cupom-box input { width: 100%; padding: 10px; border: 1px solid var(--color-text-light); border-radius: 5px; margin-bottom: 15px; box-sizing: border-box; }
+        .btn-action { display: block; width: 100%; padding: 12px 20px; background-color: var(--color-dark); color: var(--color-text-light); border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+
+        /* --- Modais (Pop-ups) --- */
+        .modal-backdrop {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7);
+            display: none; /* Escondido por padrão, mostrado por JS */
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content { background-color: var(--color-text-light); color: var(--color-text-dark); padding: 40px 30px; border-radius: 8px; width: 100%; max-width: 400px; text-align: center; }
+        .modal-icon-success { font-size: 36px; color: var(--color-success); margin: 0 auto 10px; }
+        .modal-icon-error { font-size: 36px; color: var(--color-error); border: 3px solid var(--color-error); border-radius: 50%; width: 50px; height: 50px; line-height: 44px; margin: 0 auto 10px; }
+        .modal-icon-info { font-size: 36px; color: var(--color-info); border: 3px solid var(--color-info); border-radius: 50%; width: 50px; height: 50px; line-height: 44px; margin: 0 auto 10px; }
+        .modal-actions { display: flex; justify-content: space-around; gap: 10px; }
+        .btn-fechar { background-color: var(--color-dark); color: var(--color-text-light); padding: 12px 30px; border: none; border-radius: 5px; width: 100%; cursor: pointer; font-size: 16px; }
+        .btn-cancelar { background-color: var(--color-dark); color: var(--color-text-light); padding: 12px 30px; border: none; border-radius: 5px; flex: 1; cursor: pointer; font-size: 16px; }
+        .btn-remover { background-color: var(--color-primary); color: var(--color-text-light); padding: 12px 30px; border: none; border-radius: 5px; flex: 1; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    
+    <header class="header">
+        <div class="logo"><a href="#">LOGO<span>LOGO</span></a></div>
+        <div class="search-bar">
+            <input type="text" placeholder="Buscar na LOGOLOGO">
+            <button type="submit">🔍</button>
+        </div>
+        <div class="user-actions">
+            <div class="user-info">
+                <div class="user-icon">👤</div>
+                <div>
+                    Nome do usuário
+                    <div class="email">email@logologo.com</div>
+                </div>
+            </div>
+            <div class="icon-set">
+                <span>🛒</span>
+                <span>⚙️</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="checkout-grid">
+            
+            <div class="coluna-esquerda">
+                
+                <div class="endereco-entrega">
+                    <button class="btn-editar">EDITAR DADOS</button>
+                    <h2>ENDEREÇO DE ENTREGA</h2>
+                    <div class="endereco-info">
+                        CLIENTE FULANO DA SILVA - +55 (11) 9 7048-7066<br>
+                        Rua dos Designers, 123, Jardim Imaginário, São Paulo/SP - Brasil<br>
+                        04002-012
+                    </div>
+                </div>
+
+                <div class="product-list">
+                    <div class="product-header">
+                        <span>Produto</span>
+                        <span>Preço</span>
+                        <span>Quantidade</span>
+                        <span>Total</span>
+                    </div>
+                    
+                    <div class="product-item">
+                        <div class="product-details">
+                            <img src="https://via.placeholder.com/60x60/333333/FFFFFF?text=P1" alt="Camisa">
+                            <div><div class="name">Camisa Preta</div><div class="color">Cor: Preta | Tam: G</div></div>
+                        </div>
+                        <span class="product-price">R$ 75,00</span>
+                        <div class="product-quantity">
+                            <button>-</button><input type="text" value="2" readonly><button>+</button>
+                            <button class="btn-remover-produto-carrinho" title="Remover">❌</button>
+                        </div>
+                        <span class="product-total">R$ 150,00</span>
+                    </div>
+                    <div class="product-item">
+                         <div class="product-details">
+                            <img src="https://via.placeholder.com/60x60/4CAF50/FFFFFF?text=P2" alt="Camisa">
+                            <div><div class="name">Camisa Listrada</div><div class="color">Cor: Verde | Tam: M</div></div>
+                        </div>
+                        <span class="product-price">R$ 75,00</span>
+                        <div class="product-quantity">
+                            <button>-</button><input type="text" value="2" readonly><button>+</button>
+                            <button class="btn-remover-produto-carrinho" title="Remover">❌</button>
+                        </div>
+                        <span class="product-total">R$ 150,00</span>
+                    </div>
+                     <div class="product-item">
+                         <div class="product-details">
+                            <img src="https://via.placeholder.com/60x60/ff8c00/FFFFFF?text=P3" alt="Camiseta">
+                            <div><div class="name">Camiseta Laranja</div><div class="color">Cor: Laranja | Tam: M</div></div>
+                        </div>
+                        <span class="product-price">R$ 75,00</span>
+                        <div class="product-quantity">
+                            <button>-</button><input type="text" value="2" readonly><button>+</button>
+                            <button class="btn-remover-produto-carrinho" title="Remover">❌</button>
+                        </div>
+                        <span class="product-total">R$ 150,00</span>
+                    </div>
+                </div>
+
+                <div class="metodo-pagamento">
+                    <h2>MÉTODO DE PAGAMENTO</h2>
+                    <div class="tabs">
+                        <button class="tab-button active" data-tab="cartao">💳 CARTÃO DE CRÉDITO</button>
+                        <button class="tab-button" data-tab="pix">🖼️ PIX</button>
+                    </div>
+
+                    <div id="cartao" class="tab-content active">
+                        <input type="text" placeholder="Nome do titular">
+                        <input type="text" placeholder="CPF do titular">
+                        <input type="text" placeholder="Número do cartão">
+                        <div class="flex-row">
+                            <input type="text" placeholder="CVC" style="width: 30%;">
+                            <select style="width: 30%;"><option>MÊS</option></select>
+                            <select style="width: 30%;"><option>ANO</option></select>
+                        </div>
+                    </div>
+
+                    <div id="pix" class="tab-content">
+                        <div class="pix-info">
+                            <img src="https://via.placeholder.com/150x150/ff8c00/FFFFFF?text=QR+CODE" alt="QR Code Pix" class="qr-code">
+                            <div class="pix-detalhes">
+                                <p>Tempo restante: <span id="pix-timer">18:00</span></p>
+                                <h3>ESCANIE O QR CODE COM SEU CELULAR</h3>
+                                <p>Abra o app do seu banco no celular, selecione pix e aponte a câmera para o código. Valor do compra: **R$ 420,00**.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="coluna-direita">
+                <div class="resumo-pedido">
+                    <h2>RESUMO DO PEDIDO</h2>
+                    <div class="details">
+                        <div class="item"><span>Quantidade de Itens</span><span>3</span></div>
+                        <div class="item"><span>Total dos produtos</span><span>R$ 450,00</span></div>
+                        <div class="item"><span>Cupom</span><span>R$ 50,00</span></div>
+                        <div class="item"><span>Taxas</span><span>R$ 10,00</span></div>
+                        <div class="item"><span>Frete</span><span>R$ 10,00</span></div>
+                    </div>
+                    <div class="total-row">
+                        <span>Total:</span>
+                        <span>R$ 420,00</span>
+                    </div>
+                    <button class="btn-comprar">COMPRAR</button>
+                </div>
+
+                <div class="cupom-box">
+                    <h3>CUPOM LOGOLOGO</h3>
+                    <input type="text" id="input-cupom" placeholder="Digite aqui o cupom">
+                    <button class="btn-action" id="btn-adicionar-cupom">ADICIONAR CUPOM</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="modal-cupom-adicionado" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-icon-success">✔️</div>
+            <h2>Cupom adicionado!</h2>
+            <p>O desconto foi adicionado ao total da sua compra.</p>
+            <button class="btn-fechar" data-modal-target="modal-cupom-adicionado">FECHAR</button>
+        </div>
+    </div>
+
+    <div id="modal-cupom-invalido" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-icon-error">!</div>
+            <h2>Cupom inválido ou expirado!</h2>
+            <p>Infelizmente o cupom inserido não existe ou o período de validade deste cupom já terminou.</p>
+            <button class="btn-fechar" data-modal-target="modal-cupom-invalido">FECHAR</button>
+        </div>
+    </div>
+
+    <div id="modal-remover-produto" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-icon-info">ⓘ</div>
+            <h2>Remover produto?</h2>
+            <p>Você está prestes a retirar este produto da sua compra. Deseja continuar?</p>
+            <div class="modal-actions">
+                <button class="btn-cancelar" data-modal-target="modal-remover-produto">CANCELAR</button>
+                <button class="btn-remover">REMOVER</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <div class="logo-info">LOGOLOGO</div>
+        <div class="tagline">onde o seu estilo chega logo, logo.</div>
+        <h3>Nos siga nas redes</h3>
+        <div class="social-links">
+            <a href="#">f</a>
+            <a href="#"></a>
+            <a href="#">𝕏</a>
+        </div>
+        <div class="copyright">
+            @ 2025 Todos os direitos reservados.
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // 1. Lógica para Troca de Abas de Pagamento (Cartão/PIX)
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.getAttribute('data-tab');
+
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    button.classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+                });
+            });
+
+
+            // 2. Lógica para Exibição e Fechamento dos Modais
+            const showModal = (modalId) => {
+                const modal = document.getElementById(modalId);
+                if (modal) { modal.style.display = 'flex'; }
+            };
+
+            const hideModal = (modalId) => {
+                const modal = document.getElementById(modalId);
+                if (modal) { modal.style.display = 'none'; }
+            };
+
+            // Simulação do botão Adicionar Cupom
+            const btnAdicionarCupom = document.getElementById('btn-adicionar-cupom');
+            if (btnAdicionarCupom) {
+                btnAdicionarCupom.addEventListener('click', () => {
+                    const cupomValue = document.getElementById('input-cupom').value.trim();
+
+                    // Simulação: Se o cupom for 'GANHEI', é válido. Qualquer outro é inválido.
+                    if (cupomValue.toUpperCase() === 'GANHEI') {
+                        showModal('modal-cupom-adicionado'); 
+                    } else {
+                        showModal('modal-cupom-invalido'); 
+                    }
+                });
+            }
+
+            // Fechar Modais (botões 'FECHAR' ou 'CANCELAR')
+            document.querySelectorAll('.btn-fechar, .btn-cancelar').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const modalId = event.target.getAttribute('data-modal-target');
+                    hideModal(modalId);
+                });
+            });
+
+            // Abrir Modal Remover Produto (associado ao '❌' na lista)
+            document.querySelectorAll('.btn-remover-produto-carrinho').forEach(button => {
+                button.addEventListener('click', () => {
+                    showModal('modal-remover-produto'); 
+                });
+            });
+
+            // 3. Implementação do Timer do PIX (demonstração visual)
+            const timerElement = document.getElementById('pix-timer');
+            if(timerElement) {
+                let segundos = 18 * 60; 
+                const pixInterval = setInterval(() => {
+                    if (segundos > 0) {
+                        segundos--;
+                        const min = Math.floor(segundos / 60);
+                        const sec = segundos % 60;
+                        timerElement.textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+                    } else {
+                        clearInterval(pixInterval);
+                        timerElement.textContent = 'Tempo expirado!';
+                    }
+                }, 1000);
+            }
+        });
+    </script>
+
+</body>
+</html>
